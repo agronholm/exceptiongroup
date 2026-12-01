@@ -431,12 +431,16 @@ def format_exception(
 def _(
     __exc: type,
     value: BaseException,
-    tb: TracebackType,
+    tb: Optional[TracebackType],
     limit: Optional[int] = None,
     chain: bool = True,
     **kwargs: Any,
 ) -> List[str]:
-    return format_exception(value, limit, chain)
+    return list(
+        PatchedTracebackException(
+            type(value), value, tb, limit=limit, compact=True
+        ).format(chain=chain)
+    )
 
 
 @singledispatch
@@ -460,12 +464,18 @@ def print_exception(
 def _(
     __exc: type,
     value: BaseException,
-    tb: TracebackType,
+    tb: Optional[TracebackType],
     limit: Optional[int] = None,
     file: Any = None,
     chain: bool = True,
 ) -> None:
-    print_exception(value, limit, file, chain)
+    if file is None:
+        file = sys.stderr
+
+    for line in PatchedTracebackException(type(value), value, tb, limit=limit).format(
+        chain=chain
+    ):
+        print(line, file=file, end="")
 
 
 def print_exc(
