@@ -613,3 +613,23 @@ def test_works_around_httperror_bug():
     # See https://github.com/python/cpython/issues/98778 in Python <= 3.9
     err = HTTPError("url", 405, "METHOD NOT ALLOWED", None, None)
     traceback.TracebackException(type(err), err, None)
+
+
+def test_format_exception_explicit_none_traceback() -> None:
+    from exceptiongroup import format_exception
+
+    try:
+        raise ValueError("foo")
+    except ValueError as exc:
+        assert format_exception(type(exc), exc, None) == ["ValueError: foo\n"]
+
+
+def test_print_exception_explicit_none_traceback(capsys: CaptureFixture) -> None:
+    from exceptiongroup import print_exception
+
+    try:
+        raise ValueError("foo")
+    except ValueError as exc:
+        print_exception(type(exc), exc, None)
+
+    assert capsys.readouterr().err == "ValueError: foo\n"

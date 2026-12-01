@@ -3,6 +3,11 @@ Version history
 
 This library adheres to `Semantic Versioning 2.0 <http://semver.org/>`_.
 
+**Unreleased**
+
+- Fixed explicit traceback arguments being ignored by the backported
+  ``format_exception()`` and ``print_exception()`` functions
+
 **1.3.2**
 
 - Fixed the ``repr()`` of exception groups being affected by mutation of the
