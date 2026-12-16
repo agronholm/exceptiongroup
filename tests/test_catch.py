@@ -1,3 +1,4 @@
+import inspect
 import sys
 
 import pytest
@@ -301,10 +302,13 @@ def test_catch_subclass():
 
 
 def test_async_handler(request):
+    coro = None
+
     async def handler(eg):
         pass
 
     def delegate(eg):
+        nonlocal coro
         coro = handler(eg)
         request.addfinalizer(coro.close)
         return coro
@@ -313,6 +317,27 @@ def test_async_handler(request):
         TypeError, match="Exception handler must be a sync function."
     ), catch({TypeError: delegate}):
         raise ExceptionGroup("message", [TypeError("uh-oh")])
+
+    assert inspect.getcoroutinestate(coro) == inspect.CORO_CLOSED
+
+
+def test_suspended_coroutine_returned_by_handler(request):
+    class Wait:
+        def __await__(self):
+            yield
+
+    async def task():
+        await Wait()
+
+    coro = task()
+    request.addfinalizer(coro.close)
+    coro.send(None)
+    with pytest.raises(
+        TypeError, match="Exception handler must be a sync function."
+    ), catch({TypeError: lambda eg: coro}):
+        raise TypeError("uh-oh")
+
+    assert inspect.getcoroutinestate(coro) == inspect.CORO_SUSPENDED
 
 
 def test_bare_reraise_from_naked_exception():

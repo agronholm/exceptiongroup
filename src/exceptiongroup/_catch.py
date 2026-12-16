@@ -73,6 +73,11 @@ class _Catcher:
                     new_exceptions.append(new_exc)
                 else:
                     if inspect.iscoroutine(result):
+                        # Avoid an unawaited coroutine warning without interfering
+                        # with a coroutine that is already in use.
+                        if inspect.getcoroutinestate(result) == inspect.CORO_CREATED:
+                            result.close()
+
                         raise TypeError(
                             f"Error trying to handle {matched!r} with {handler!r}. "
                             "Exception handler must be a sync function."

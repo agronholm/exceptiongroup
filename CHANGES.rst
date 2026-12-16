@@ -3,6 +3,11 @@ Version history
 
 This library adheres to `Semantic Versioning 2.0 <http://semver.org/>`_.
 
+**UNRELEASED**
+
+- Fixed ``catch()`` emitting a ``RuntimeWarning`` about an unawaited coroutine in
+  addition to the ``TypeError`` when an exception handler returns a new coroutine
+
 **1.3.2**
 
 - Fixed the ``repr()`` of exception groups being affected by mutation of the
