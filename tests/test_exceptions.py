@@ -884,6 +884,27 @@ class NestedExceptionGroupSubclassSplitTest(ExceptionGroupSplitTestBase):
         self.assertEqual(rest.__notes__, ["hello"])
 
 
+@pytest.mark.parametrize("operation", ["subgroup", "split"])
+def test_groups_without_notes_can_be_split(operation):
+    value_error = ValueError("invalid value")
+    type_error = TypeError("invalid type")
+    group = ExceptionGroup("errors", [value_error, type_error])
+    group.__notes__ = None
+
+    if operation == "subgroup":
+        matched = group.subgroup(ValueError)
+        groups = (matched,)
+    else:
+        matched, rest = group.split(ValueError)
+        assert rest is not None
+        assert rest.exceptions == (type_error,)
+        groups = (matched, rest)
+
+    assert matched is not None
+    assert matched.exceptions == (value_error,)
+    assert all(not hasattr(derived, "__notes__") for derived in groups)
+
+
 def test_repr():
     group = BaseExceptionGroup("foo", [ValueError(1), KeyboardInterrupt()])
     assert repr(group) == (
