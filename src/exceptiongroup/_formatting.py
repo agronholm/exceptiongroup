@@ -412,17 +412,24 @@ def format_exception_only(__exc: BaseException, **kwargs: Any) -> List[str]:
 
 
 @format_exception_only.register
-def _(__exc: type, value: BaseException, **kwargs: Any) -> List[str]:
+def _(__exc: type, value: Optional[BaseException], **kwargs: Any) -> List[str]:
     return format_exception_only(value)
 
 
 @singledispatch
 def format_exception(
-    __exc: BaseException, limit: Optional[int] = None, chain: bool = True, **kwargs: Any
+    __exc: Optional[BaseException],
+    limit: Optional[int] = None,
+    chain: bool = True,
+    **kwargs: Any,
 ) -> List[str]:
     return list(
         PatchedTracebackException(
-            type(__exc), __exc, __exc.__traceback__, limit=limit, compact=True
+            type(__exc),
+            __exc,
+            __exc.__traceback__ if __exc is not None else None,
+            limit=limit,
+            compact=True,
         ).format(chain=chain)
     )
 
@@ -430,8 +437,8 @@ def format_exception(
 @format_exception.register
 def _(
     __exc: type,
-    value: BaseException,
-    tb: TracebackType,
+    value: Optional[BaseException],
+    tb: Optional[TracebackType],
     limit: Optional[int] = None,
     chain: bool = True,
     **kwargs: Any,
@@ -441,7 +448,7 @@ def _(
 
 @singledispatch
 def print_exception(
-    __exc: BaseException,
+    __exc: Optional[BaseException],
     limit: Optional[int] = None,
     file: Any = None,
     chain: bool = True,
@@ -451,7 +458,10 @@ def print_exception(
         file = sys.stderr
 
     for line in PatchedTracebackException(
-        type(__exc), __exc, __exc.__traceback__, limit=limit
+        type(__exc),
+        __exc,
+        __exc.__traceback__ if __exc is not None else None,
+        limit=limit,
     ).format(chain=chain):
         print(line, file=file, end="")
 
@@ -459,8 +469,8 @@ def print_exception(
 @print_exception.register
 def _(
     __exc: type,
-    value: BaseException,
-    tb: TracebackType,
+    value: Optional[BaseException],
+    tb: Optional[TracebackType],
     limit: Optional[int] = None,
     file: Any = None,
     chain: bool = True,

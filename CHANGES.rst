@@ -45,6 +45,11 @@ This library adheres to `Semantic Versioning 2.0 <http://semver.org/>`_.
   ``AttributeError`` or return something that wasn't an exception group at all.
   They now raise ``TypeError``, like native exception groups do
   (`#169 <https://github.com/agronholm/exceptiongroup/pull/169>`_)
+- Fixed ``format_exception()``, ``print_exception()`` and ``print_exc()``
+  crashing with ``AttributeError`` when there was no exception to format
+  (e.g. ``print_exc()`` outside an ``except`` block) instead of printing
+  ``NoneType: None`` like the stdlib
+  (`#175 <https://github.com/agronholm/exceptiongroup/pull/175>`_)
 
 **1.3.1**
 
