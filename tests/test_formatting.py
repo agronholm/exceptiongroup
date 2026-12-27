@@ -613,3 +613,21 @@ def test_works_around_httperror_bug():
     # See https://github.com/python/cpython/issues/98778 in Python <= 3.9
     err = HTTPError("url", 405, "METHOD NOT ALLOWED", None, None)
     traceback.TracebackException(type(err), err, None)
+
+
+def test_format_and_print_none_exception(capsys: CaptureFixture) -> None:
+    # Like the stdlib, formatting/printing a missing exception (as print_exc()
+    # does outside an except block) yields "NoneType: None" instead of crashing
+    from exceptiongroup import format_exception, print_exc, print_exception
+
+    assert format_exception(None) == ["NoneType: None\n"]
+    assert format_exception(ValueError, None, None) == ["NoneType: None\n"]
+
+    print_exception(None)
+    assert capsys.readouterr().err == "NoneType: None\n"
+
+    print_exception(ValueError, None, None)
+    assert capsys.readouterr().err == "NoneType: None\n"
+
+    print_exc()
+    assert capsys.readouterr().err == "NoneType: None\n"
